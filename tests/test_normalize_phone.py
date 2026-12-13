@@ -31,6 +31,8 @@ def test_table_case(case: dict[str, str]) -> None:
     assert result.kind == case["kind"]
     assert result.alternates == _split(case["alternates"])
     assert result.issues == _split(case["issues"])
+    if case["case_id"] == "multi_clean_masked":
+        assert result.deduplicable is True
     expected_extension = case["extension"] or None
     assert result.extension == expected_extension
 

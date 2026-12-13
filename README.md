@@ -92,12 +92,13 @@ returned as `invalid` with `PHONE_LENGTH`; no digit is added.
 
 A masked value is checked per number before noise removal, so its
 NFKC-normalized text (including spaces and the country-code prefix) is
-preserved; it is not deduplicable. A cell that contains a masked number and
-another number is split first: the masked segment is the primary, the clean
-segment becomes an alternate, and `MULTIPLE_PHONES` is appended. Only the
-primary number determines `kind`, `issues`, and `deduplicable`; a masked
-alternate is preserved in `alternates` and does not add `PHONE_MASKED` to a
-clean primary.
+preserved; it is not deduplicable. A cell that contains more than one
+number is split first; the first segment is the primary and the rest become
+`alternates`, with `MULTIPLE_PHONES` appended. Only the primary number
+determines `kind`, `issues`, and `deduplicable`: a clean primary stays
+deduplicable even when an alternate is masked, and a masked primary stays
+non-deduplicable even when an alternate is clean. A masked alternate does not
+add `PHONE_MASKED` to a clean primary.
 
 ## Multiple numbers
 
