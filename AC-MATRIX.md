@@ -1,0 +1,8 @@
+# 3058 AC 矩阵
+
+| AC | 原文 | 实现 | 证据 |
+|---|---|---|---|
+| AC1 | At least 40 parameterized test cases, covering mobile, landline, landline_ext, intl, and 6 issue codes, all passing | `test_cases.csv` 提供 78 条虚构参数；`tests/test_normalize_phone.py` 用 `pytest.mark.parametrize` 逐条断言；另加覆盖计数测试 | `pytest -q` 实测 `84 passed in 0.16s`；覆盖测试断言 `len(CASES) >= 40`，kind 集合含 mobile/landline/landline_ext/intl，issue 集合含 6 个 code；新增 `+86`/`0086` 截断号码回归，确认 invalid/PHONE_LENGTH 且 e164 为空；新增 `+86 20 8123456` 合法 landline 与 `+86 20 812345678` invalid 边界 |
+| AC2 | Phone numbers with full-width digits and a +86 prefix output an 11-digit national and an e164 starting with +86 (test assertion) | `normalize_phone` 用 `unicodedata.normalize("NFKC", ...)` 转全半角；`_strip_mainland_prefix` 剥 +86/0086/86；mobile e164 = `+86` + national | 用例 `mobile_fullwidth_plus86` 断言 national 长度 11、e164 以 +86 开头；另有用例覆盖 0086 与 86 前缀 |
+| AC3 | Input in scientific notation format returns PHONE_SCIENTIFIC_NOTATION with an empty national (test assertion) | `normalize_phone` 用 `_SCIENTIFIC_RE` 在清洗前匹配 `[Ee][+-]?\d+`；命中即返回 national=""、e164=""、kind="invalid"、issues=[PHONE_SCIENTIFIC_NOTATION]、hint 提示改文本列 | 用例 `scientific_upper`、`scientific_fullwidth`、`scientific_plain` 均断言 national == "" 且 issue 命中 |
+| AC4 | A cell containing two numbers is split into 1 primary number and 1 alternate (test assertion) | `normalize_phone` 用 `_MULTI_RE.split` 按 /、,，;；或 切分；主号完整归一化，其余写入 alternates，主号 issues 追加 MULTIPLE_PHONES | 用例 `multi_slash`、`multi_ideographic`、`multi_fullwidth_comma`、`multi_semicolon`、`multi_or`、`multi_ascii_comma`、`multi_fullwidth_semicolon` 断言 len(alternates)==1 且主号正确；`masked_multi_clean` 断言 masked 主号 + clean alternate + MULTIPLE_PHONES；`multi_clean_masked` 断言 clean 主号 + masked alternate，主号仍 dedup true |

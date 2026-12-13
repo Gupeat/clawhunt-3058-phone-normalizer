@@ -1,0 +1,1 @@
+# Runtime dependencies: none. The normalizer uses only the Python standard library.
